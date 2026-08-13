@@ -4,6 +4,7 @@ from disease_actions import DISEASE_ACTIONS
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from profitability_service import calculate_profitability, Expenses
+from decision_engine import make_decision
 from market_service import get_market_data, get_market_trend, get_nearby_markets
 app = FastAPI(title="CropCompass API")
 
@@ -49,3 +50,7 @@ def nearby_markets(crop: str, market: str):
 @app.post("/profitability")
 def profitability(expenses: Expenses, expected_yield_kg: float, current_price: float):
     return calculate_profitability(expenses, expected_yield_kg, current_price)
+@app.get("/decision")
+def decision(severity: str, treatment_required: bool, price_trend: str,
+             current_price: float, break_even_price: float):
+    return make_decision(severity, treatment_required, price_trend, current_price, break_even_price)
