@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from profitability_service import calculate_profitability, Expenses
 from decision_engine import make_decision
+from history_service import log_entry, get_history
 from market_service import get_market_data, get_market_trend, get_nearby_markets
 app = FastAPI(title="CropCompass API")
 
@@ -54,3 +55,19 @@ def profitability(expenses: Expenses, expected_yield_kg: float, current_price: f
 def decision(severity: str, treatment_required: bool, price_trend: str,
              current_price: float, break_even_price: float):
     return make_decision(severity, treatment_required, price_trend, current_price, break_even_price)
+@app.get("/decision")
+def decision(severity: str, treatment_required: bool, price_trend: str,
+             current_price: float, break_even_price: float):
+    result = make_decision(severity, treatment_required, price_trend, current_price, break_even_price)
+    log_entry({
+        "severity": severity,
+        "treatment_required": treatment_required,
+        "price_trend": price_trend,
+        "current_price": current_price,
+        "break_even_price": break_even_price,
+        "recommendation": result["recommendation"]
+    })
+    return result
+@app.get("/history")
+def history():
+    return get_history()
