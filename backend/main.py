@@ -1,0 +1,47 @@
+from fastapi import UploadFile, File
+from disease_service import predict_disease
+from disease_actions import DISEASE_ACTIONS
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from market_service import get_market_data, get_market_trend, get_nearby_markets
+app = FastAPI(title="CropCompass API")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+@app.get("/")
+def health_check():
+    return {"status": "CropCompass backend is running"}
+@app.post("/analyze-crop")
+async def analyze_crop(file: UploadFile = File(...)):
+    image_bytes = await file.read()
+
+    disease, confidence = predict_disease(image_bytes)
+    info = DISEASE_ACTIONS.get(disease, {})
+
+    return {
+        "disease": disease,
+        "confidence": round(confidence, 2),
+        "symptoms": info.get("symptoms"),
+        "action": info.get("action"),
+        "treatment_required": info.get("treatment_required"),
+        "severity": info.get("severity")
+    }
+@app.get("/market-data")
+def market_data(crop: str, market: str):
+    result = get_market_data(crop, market)
+    if result is None:
+        return {"error": "No data found for this crop/market combination."}
+    return result
+
+@app.get("/market-trend")
+def market_trend(crop: str, market: str):
+    return {"trend": get_market_trend(crop, market)}
+
+@app.get("/nearby-markets")
+def nearby_markets(crop: str, market: str):
+    return get_nearby_markets(crop, market)
