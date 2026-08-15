@@ -6,8 +6,5 @@ __pycache__/
 # Node
 frontend/node_modules/
 
-# ML models (can be large — optional to exclude)
-models/*.keras
-
 # Env files
 .env
